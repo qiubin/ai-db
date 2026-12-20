@@ -1,0 +1,260 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三专病库 · 三方协作看板</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;padding:24px 3%;background:#f2f6f7;color:#19354a;font:15px/1.65 "Microsoft YaHei",sans-serif}header{padding:24px 28px;background:#12344b;border-radius:17px;color:white}h1,h2,h3,p{margin:5px 0}h1{font-size:27px}h2{font-size:19px}h3{font-size:16px;margin:22px 0 7px}small,.sub{color:#577184;font-size:13px}header small{color:#b8e2e5}.row,nav,.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.row{justify-content:space-between}.buttons{margin:14px 0}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #c9d7df;border-radius:8px;padding:7px 10px;background:white}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#008773;color:#006654}button.primary{background:#006e64;color:white}input,textarea,select{width:100%;min-width:0}textarea{display:block;resize:vertical;min-height:58px}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #139888;outline-offset:2px}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.stat{background:#204761;padding:13px 16px;border-radius:11px}.stat strong{font-size:24px}.track{height:6px;background:#48677a;border-radius:6px;overflow:hidden;margin:9px 0}.track i{background:#5ee0bf;display:block;height:100%}#saveNote{color:#baf5db}#saveNote.warn{color:#ffe09e}#counts{margin-top:14px}#warning{position:sticky;top:0;z-index:5;color:#852611;background:#fff1d6;padding:10px}section,.intro,article{background:white;border:1px solid #dfe7eb;padding:17px;border-radius:12px;margin:10px 0}.intro{padding:12px 18px}summary{color:#285672}.intro p{margin:12px 0}nav{position:sticky;top:0;z-index:2;padding:12px 0;background:#f2f6f7;border-bottom:1px solid #d0dfe4}nav select,nav input{width:auto}nav input{flex:1;min-width:165px}article{border-left:5px solid #a9bfca;scroll-margin-top:100px}article.ready{border-left-color:#168f7b}article.done{border-left-color:#45ac87}article.late{border-left-color:#c34a33}.late .due,.red{color:#b13626;font-weight:bold}.late input[type=date]{background:#fff2ed;border-color:#eab3a9}article b,section b{color:#076e65;font-size:16px}.grid{display:grid;grid-template-columns:minmax(270px,2.5fr) 1fr 158px 120px 110px;gap:13px;align-items:start}.notes{grid-column:1/-1}label{display:block;font-size:13px;color:#486479}label input,label select,label textarea{margin-top:4px;font-size:15px;color:#173449}.tag{display:inline-block;margin-left:6px;font-size:12px;background:#e5f5f2;color:#006b61;border-radius:5px;padding:2px 6px}article details{margin-top:6px;font-size:14px}article details p{margin-top:7px}section{scroll-margin-top:120px}dialog{width:min(850px,94vw);border:none;box-shadow:0 12px 80px #10283644;border-radius:14px;padding:22px;color:inherit}dialog::backdrop{background:#10283d77}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:60vh;overflow:auto;background:#f2f6f7;padding:16px}#hit{margin-left:auto}.muted{font-size:13px;color:#587486}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}.title{grid-column:1/-1}#stats{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){body{padding:10px;font-size:14px}header,article{padding:13px}.grid{grid-template-columns:1fr 1fr;gap:9px}#stats{gap:6px}.stat{padding:9px}.stat strong{font-size:20px}nav{position:static}nav select{flex:1}button,select,input{padding:6px}h1{font-size:22px}.buttons{gap:5px}}
+#manualSave{font-weight:700;padding-inline:21px;white-space:nowrap}#saveFeedback{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#075c54;color:white;padding:12px 22px;border-radius:10px;z-index:8;box-shadow:0 4px 18px #132b4130;max-width:90vw;pointer-events:none}#saveFeedback.error{background:#913319}
+@media(max-width:650px){nav{position:sticky;top:0;padding:6px 0;gap:5px}nav select,nav input{min-width:0}nav input{flex-basis:38%}#saveFeedback{width:max-content}}
+</style></head><body>
+<header><div class="row"><div><small>骨痿　/　中风　/　胸痹</small><h1>三专病库 · 三方协作看板</h1></div><span id="saveNote" role="status"></span></div><div id="stats"></div><div id="counts"></div></header>
+<div id="warning" hidden role="alert"></div>
+<div class="buttons"><button class="primary" id="weekly">本周周报</button><button id="historyBtn">修改记录</button><button id="xlsx">导出 Excel</button><button id="backup">备份进度</button><button id="restore">导入进度</button><button id="snapshot">下载更新版看板</button><input type="file" hidden id="upload" accept=".json,.html"></div>
+<div class="muted">在同一浏览器、同一路径重新打开即可恢复。清理浏览器数据、移动文件或换设备前请备份。仅本机保存，不会自动同步给其他人。请勿填写患者信息。</div>
+<details class="intro"><summary>三方协作流程图与验收要求</summary>
+<div style="overflow:auto;margin:18px 0"><div style="min-width:940px;line-height:normal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 460" font-family="Microsoft YaHei, sans-serif" role="img" aria-label="三专病库三方协作流程图"><rect width="1160" height="460" rx="18" fill="#fff"/><text x="28" y="40" font-size="23" fill="#15344a" font-weight="700" text-anchor="start">三专病库建设流程</text><text x="1132" y="38" font-size="15" fill="#52677b" font-weight="400" text-anchor="end">骨痿   /   中风   /   胸痹</text><text x="234" y="88" font-size="16" fill="#334d63" font-weight="700" text-anchor="middle">01   启动摸底</text><path d="M312 82h22l-5 -5m5 5l-5 5" fill="none" stroke="#8ba3b4" stroke-width="1.6"/><text x="435" y="88" font-size="16" fill="#334d63" font-weight="700" text-anchor="middle">02   标准评审</text><path d="M513 82h22l-5 -5m5 5l-5 5" fill="none" stroke="#8ba3b4" stroke-width="1.6"/><text x="636" y="88" font-size="16" fill="#334d63" font-weight="700" text-anchor="middle">03   采集与建设</text><path d="M714 82h22l-5 -5m5 5l-5 5" fill="none" stroke="#8ba3b4" stroke-width="1.6"/><text x="837" y="88" font-size="16" fill="#334d63" font-weight="700" text-anchor="middle">04   试装与质控</text><path d="M915 82h22l-5 -5m5 5l-5 5" fill="none" stroke="#8ba3b4" stroke-width="1.6"/><text x="1038" y="88" font-size="16" fill="#334d63" font-weight="700" text-anchor="middle">05   验收移交</text><rect x="22" y="110" width="112" height="82" rx="10" fill="#2355a7"/><text x="78" y="158" font-size="18" fill="white" font-weight="700" text-anchor="middle">产品</text><rect x="142" y="110" width="192" height="82" rx="10" fill="#eef4ff"/><text x="238" y="144" font-size="16" fill="#2355a7" font-weight="700" text-anchor="middle">拟定 AI 应用任务</text><text x="238" y="169" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">拟定评价目标，协助评审</text><rect x="343" y="110" width="192" height="82" rx="10" fill="#eef4ff"/><text x="439" y="144" font-size="16" fill="#2355a7" font-weight="700" text-anchor="middle">设计字典与标签</text><text x="439" y="169" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">明确四诊与复核规则</text><rect x="544" y="110" width="192" height="82" rx="10" fill="#eef4ff"/><text x="640" y="144" font-size="16" fill="#2355a7" font-weight="700" text-anchor="middle">设计采集模板</text><text x="640" y="169" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">制定文本标注规范</text><rect x="745" y="110" width="192" height="82" rx="10" fill="#eef4ff"/><text x="841" y="144" font-size="16" fill="#2355a7" font-weight="700" text-anchor="middle">评估样本代表性</text><text x="841" y="169" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">分析缺失和误判</text><rect x="946" y="110" width="192" height="82" rx="10" fill="#eef4ff"/><text x="1042" y="144" font-size="16" fill="#2355a7" font-weight="700" text-anchor="middle">交付数据集与说明</text><text x="1042" y="169" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">复算指标与划分核查</text><rect x="22" y="206" width="112" height="82" rx="10" fill="#00776b"/><text x="78" y="254" font-size="18" fill="white" font-weight="700" text-anchor="middle">项目经理</text><rect x="142" y="206" width="192" height="82" rx="10" fill="#e6f7f3"/><text x="238" y="240" font-size="16" fill="#00776b" font-weight="700" text-anchor="middle">发起数据授权确认</text><text x="238" y="265" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">盘点接口，核定病例规则</text><rect x="343" y="206" width="192" height="82" rx="10" fill="#e6f7f3"/><text x="439" y="240" font-size="16" fill="#00776b" font-weight="700" text-anchor="middle">组织三病种评审</text><text x="439" y="265" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">跟踪争议项和签认</text><rect x="544" y="206" width="192" height="82" rx="10" fill="#e6f7f3"/><text x="640" y="240" font-size="16" fill="#00776b" font-weight="700" text-anchor="middle">组织联调与试标</text><text x="640" y="265" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">推进历史与新增采集</text><rect x="745" y="206" width="192" height="82" rx="10" fill="#e6f7f3"/><text x="841" y="240" font-size="16" fill="#00776b" font-weight="700" text-anchor="middle">试装与链路抽查</text><text x="841" y="265" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">跟踪整改和复测</text><rect x="946" y="206" width="192" height="82" rx="10" fill="#e6f7f3"/><text x="1042" y="240" font-size="16" fill="#00776b" font-weight="700" text-anchor="middle">组织试跑与验收</text><text x="1042" y="265" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">归档并移交运维</text><rect x="22" y="302" width="112" height="82" rx="10" fill="#945209"/><text x="78" y="350" font-size="18" fill="white" font-weight="700" text-anchor="middle">医院端</text><rect x="142" y="302" width="192" height="82" rx="10" fill="#fff5e4"/><text x="238" y="336" font-size="16" fill="#945209" font-weight="700" text-anchor="middle">确认数据使用边界</text><text x="238" y="361" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">确认入组与计数口径</text><rect x="343" y="302" width="192" height="82" rx="10" fill="#fff5e4"/><text x="439" y="336" font-size="16" fill="#945209" font-weight="700" text-anchor="middle">确认业务口径</text><text x="439" y="361" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">签认纳排与四诊规则</text><rect x="544" y="302" width="192" height="82" rx="10" fill="#fff5e4"/><text x="640" y="336" font-size="16" fill="#945209" font-weight="700" text-anchor="middle">提供授权样本</text><text x="640" y="361" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">复核标签与取数结果</text><rect x="745" y="302" width="192" height="82" rx="10" fill="#fff5e4"/><text x="841" y="336" font-size="16" fill="#945209" font-weight="700" text-anchor="middle">复核辨证至疗效</text><text x="841" y="361" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">确认三病种试装结果</text><rect x="946" y="302" width="192" height="82" rx="10" fill="#fff5e4"/><text x="1042" y="336" font-size="16" fill="#945209" font-weight="700" text-anchor="middle">参与业务验收</text><text x="1042" y="361" font-size="14" fill="#45586a" font-weight="400" text-anchor="middle">确认交付结果</text><text x="26" y="431" font-size="14" fill="#52677b" font-weight="400" text-anchor="start">横向看进度，纵向看分工。各阶段可交叉推进，具体先后以任务前置条件为准。</text></svg></div></div>
+<p>项目经理发起数据使用边界确认，与医院端逐项核定并留存授权清单。同步盘点接口、与医院端确认有效病例规则，产品起草应用任务书并协助评审。批次按依赖推算，同批可并行。单项前置全部验收即可推进，无需等待整批。院方决策由产品拟定建议，项目经理跟进，医院端签认。</p>
+<p>评审沿用 V0.2。核查 14 份模板的实际使用情况，补查处方号、四诊评估时间和随访状态。骨痿、中风、胸痹各至少 500 例有效病例，均含完整四诊。结构化率须高于 95%，计算口径待签认。</p>
+<section><b>新增 8 项任务 · 首次会议先定交付范围</b><br>逐病种确认 AI 应用、训练许可和评价目标。模型效果报告仅在院方签认纳入后执行。<br><button id="scope">记录交付范围</button></section>
+</details>
+<nav><button type="button" class="primary" id="manualSave">保存进度</button><select id="leadFilter" aria-label="牵头方"><option>全部牵头方</option><option>产品</option><option>项目经理</option><option>医院端</option></select><select id="filter" aria-label="任务状态"><option>全部任务</option><option>可启动</option><option>待启动</option><option>进行中</option><option>受阻</option><option>待验收</option><option>已验收</option><option>已逾期</option><option>信息科补充项</option><option>院方决策</option></select><input type="search" id="q" placeholder="搜索编号、任务、负责人或备注"><button id="decisions">院方决策</button><button id="clear">全部任务</button><small id="hit"></small></nav><div id="saveFeedback" role="status" hidden></div>
+<main id="list"></main>
+<dialog id="popup"><div class="row"><h2 id="caption"></h2><button id="close">关闭</button></div><pre id="report"></pre><button class="primary" id="downloadText">下载文本</button></dialog>
+<script type="application/json" id=data>[[["A01", "启动", "划定数据使用边界", "项目经理", "", "待启动", [], "项目经理发起，与医院端逐项确认数据使用目的、授权范围、访问环境、留存期限、导出限制及等保范围与测评责任。产品协助说明数据需求。", "项目经理留存医院端确认的权限清单，记录确认人和日期。未授权数据不进入试点。", "5.7.3.3.3", "医院端、产品", 1], ["A02", "启动", "盘点平台和接口", "项目经理", "", "待启动", [], "盘点既有专病库、术语服务、抽取工具与权限能力。逐系统核对读写权限、费用归属和联调窗口。", "形成复用、改造、新建清单及厂商责任表。", "5.7.2", "产品、医院端", 1], ["A03", "启动", "定义有效病例", "项目经理", "", "待启动", [], "项目经理现场与医院端逐病种确认诊断证据、纳排标准、观察期、计数单位、重复就诊及共病归属。产品协助评审。", "项目经理留存医院端确认的三份规则，各含纳入、排除和重复判例。", "5.7.1", "医院端、产品", 1], ["A07", "启动", "拟定三病种 AI 应用任务书", "产品", "", "待启动", [], "每病种提出一个优先场景，写明使用者、样本单位、预测或抽取时点、可用输入、目标标签、指标、基线和数据缺口。", "交付三份任务卡，列出评价方法、拟议阈值和待院方确认事项。", "信息科要求 · 建议补充", "项目经理、医院端", 1], ["A04", "启动", "制定四诊判定表", "产品", "", "待启动", ["A03"], "逐项明确望闻问切最低要素、时间窗、可用文书和阴性表达。规定缺失、未查、模板默认值处理。", "四类均有可追溯记录才可计入。缺一类的反例被排除。", "5.7.1", "项目经理、医院端", 2], ["A05", "启动", "确定诊疗周期要求", "产品", "", "待启动", ["A03"], "确定每病种门诊、住院、随访的覆盖层级，明确随访窗口、失访及无住院指征的处理。", "签认覆盖矩阵，区分阶段缺失与不适用。", "5.7.2", "项目经理、医院端", 2], ["A08", "启动", "签认应用任务与训练许可", "医院端", "", "待启动", ["A07", "A01"], "确认三病种场景、指标和许可。分别约定训练、评测、二次使用、导出限制及有效期。项目经理记录本期是否交付模型效果报告。", "附院方签认记录和许可矩阵。若需效果报告，明确基线、指标、达标条件、资源及排期。未授权用途不得执行。", "信息科要求 · 建议补充", "产品、项目经理", 2], ["B01", "设计", "确定术语来源", "产品", "", "待启动", ["A03"], "登记病证分类、疾病、证候、治法及行业共识版本。分别选定方剂、中药和穴位来源。", "每类概念可定位标准、版本、维护人和本地扩展边界。", "5.7.3.1.1", "项目经理、医院端", 2], ["E04", "平台", "实施安全控制", "项目经理", "", "待启动", ["A01", "A02"], "按角色区分查看、复核、导出和管理，落实脱敏、存储与传输加密、密钥管理和审计。", "检查文本和附件残留标识，验证授权到期、越权拒绝、审计追溯。", "5.7.3.3.3", "产品、医院端", 2], ["A06", "启动", "测算可交付病例数", "项目经理", "", "待启动", ["A01", "A02", "A04", "A05", "A08"], "按病种统计候选、去重、诊断符合、四诊齐全和最终有效量，抽查文本证据，区分估计与实数。", "各病种有逐步损耗、缺口及补采计划。缺口未明时不承诺交期。", "5.7.1", "产品、医院端", 3], ["B03", "设计", "设计公共关系模型", "产品", "", "待启动", ["A04", "A05"], "关联患者、病程、就诊、四诊、诊断、辨证、治法、处方、药物明细、非药治疗、检查与结局。", "可还原同一病程多次辨证、换方和复评，保留来源及时间。", "5.7.3.1.2", "项目经理、医院端", 3], ["B02", "设计", "建立标准词库和映射", "产品", "", "待启动", ["B01", "A06"], "汇总别名、缩写和院内码，关联标准名称与代码。歧义词转人工，保留审核人和生效版本。", "交付三病种词库、对照表、未匹配清单和变更记录。", "5.7.3.1.1", "项目经理、医院端", 4], ["B04", "设计", "评审骨痿变量", "医院端", "", "待启动", ["B03"], "确认骨痿判定依据，逐项核定骨相关检查、功能评估及复查数据的适用条件。", "骨痿扩展表含来源、采集时点、缺失规则与示例。", "5.7.3.1.2", "产品、项目经理", 4], ["B05", "设计", "评审中风变量", "医院端", "", "待启动", ["B03"], "确认发病及分期记录、影像、功能评估、康复治疗和随访结局的关联。", "中风扩展表能区分不同发病事件和多次评估。", "5.7.3.1.2", "产品、项目经理", 4], ["B06", "设计", "评审胸痹变量", "医院端", "", "待启动", ["B03"], "核定症状发作、相关检查、治疗及复评字段，约定发作次数的观察周期。", "胸痹扩展表能区分症状事件、检查时间和复诊结局。", "5.7.3.1.2", "产品、项目经理", 4], ["B09", "设计", "制定标签与临床复核规范", "产品", "", "待启动", ["A08", "B03"], "定义样本与标签、来源、采集时间、标注者角色、证据位置、复核状态和版本的对应关系。约定抽检比例、分歧裁定、返修与复测。", "按病种提供标注样例和反例，医院端签认复核规则。", "信息科要求 · 建议补充", "项目经理、医院端", 4], ["C01", "接入", "贯通跨系统患者标识", "项目经理", "", "待启动", ["A01", "A02", "B03"], "对照患者主索引、就诊号和源记录号，处理一人多号、冲突、撤销和合并。", "抽查同人多次就诊，冲突进待核队列，不自动强并。", "5.7.2", "产品、医院端", 4], ["B07", "设计", "发布数据字典", "产品", "", "待启动", ["B02", "B04", "B05", "B06", "B09"], "为每项定义编码、含义、类型、格式、单位、值域、允许值、条件必填、重复次数、来源与空值原因。", "医院端按样例试填，非法值被识别。保留字典版本。", "5.7.3.1.3", "项目经理、医院端", 5], ["B08", "设计", "冻结结构化率算法", "产品", "", "待启动", ["B07"], "锁定统计字段、实例粒度、适用条件、映射版本、重复明细权重和分病种判定方式。", "同一数据快照双方可复算，正好95%的测试不能通过。", "5.7.1", "项目经理、医院端", 6], ["C02", "接入", "接入 HIS", "项目经理", "", "待启动", ["C01", "B07"], "接入人口学、挂号、入出院、医嘱、处方及药品明细。明确开立、执行和退药状态。", "按日对账就诊及处方明细，可定位撤销记录。", "5.7.2", "产品、医院端", 6], ["C03", "接入", "接入 EMR", "项目经理", "", "待启动", ["C01", "B07"], "接收门诊病历、入院记录、病程和出院记录，保留结构化字段及文书修订版本。", "抽查诊断、四诊和辨证原文，能定位源文书版本。", "5.7.2", "产品、医院端", 6], ["C04", "接入", "接入 LIS", "项目经理", "", "待启动", ["C01", "B07"], "映射检验项目、标本、结果、单位和采样时间。保留原值、换算依据及更正状态。", "相同项目不同单位可核对，异常单位不静默转换。", "5.7.2", "产品、医院端", 6], ["C05", "接入", "接入 PACS", "项目经理", "", "待启动", ["C01", "B07"], "关联检查号、部位、检查时间、报告所见与结论。按已确认范围处理影像索引或原图。", "跨系统可定位同次检查，验证报告修订与授权范围。", "5.7.2", "产品、医院端", 6], ["C06", "接入", "接入随访与量表", "项目经理", "", "待启动", ["C01", "B07"], "确定随访系统或院方台账来源，接入计划时间、实际时间、量表版本、分值、结局和失访原因。", "可还原多次复评，未随访与无变化可区分。", "5.7.2", "产品、医院端", 6], ["D03", "治理", "改造三病种录入模板", "产品", "", "待启动", ["A02", "B07"], "按角色和场景配置四诊、辨证要素、治法、处方及非药物治疗，采用标准选项和条件校验。", "医生完成试录，系统可导出标准码，不用默认正常值填充。", "5.7.3.2.2", "项目经理、医院端", 6], ["E01", "平台", "开发专病数据元管理", "产品", "", "待启动", ["B07"], "支持病种分类、公共数据元复用、自定义数据元、值域维护及版本发布。", "现场新增扩展项，核验旧版本数据仍可解释。", "5.7.3.3.1.1", "项目经理、医院端", 6], ["C07", "接入", "开发自动采集任务", "项目经理", "", "待启动", ["C02", "C03", "C04", "C05", "C06"], "配置全量和增量抽取、清洗、转换、调度、异常隔离、重试、回补与批次对账。", "交付 ETL/ELT 工具与配置。中断可续跑，同批重跑不重复。", "5.7.3.2.3", "产品", 7], ["D01", "治理", "制定历史病历标注规范", "产品", "", "待启动", ["A01", "B07", "C03"], "按病种、科室、文书类型分层取样，标出证据片段、否定、既往史及诊疗时点，处理分歧。", "医院端签认标注手册及独立评测样本，开发与评测样本分离。", "5.7.3.2.1", "项目经理、医院端", 7], ["E02", "平台", "开发专病库管理", "产品", "", "待启动", ["E01", "A01"], "提供专病库新增、修改、删除及授权。检查引用关系，记录变更和删除操作。", "在测试库演示增删改、权限回收及越权拒绝。", "5.7.3.3.1.2", "项目经理、医院端", 7], ["E05", "平台", "配置五类质量规则", "产品", "", "待启动", ["B08"], "完整性查四诊缺项，准确性抽查原文，一致性核对源值，时效性检查入库延迟，逻辑性核对事件先后。", "每类提供通过与异常用例，规则有版本、适用范围和处理人。", "5.7.3.3.2", "项目经理、医院端", 7], ["D04", "治理", "验证新增病例入库", "项目经理", "", "待启动", ["C07", "D03"], "逐病种跟踪新增、修改、撤销记录，从录入核至专病暂存区，反馈录入负担和缺项。", "三病种分别提供试录、同步、回读和修订验证记录。", "5.7.3.2.2", "产品、医院端", 8], ["D05", "治理", "组织试标与医院端复核", "项目经理", "", "待启动", ["D01", "B09"], "按病种安排授权样本试标，核查样本、标签及元数据匹配。医院端复核并裁定分歧。", "交付抽检分母、匹配率、复核一致情况、分歧裁定和返修记录，未通过样本隔离。", "信息科要求 · 建议补充", "产品、医院端", 8], ["E07", "平台", "实现科研检索与导出", "产品", "", "待启动", ["E02", "E04"], "按病种、证型、治疗、时间、转归组合检索，按约定格式导出脱敏结果和变量说明。", "科研工具试读，核对行数、编码前导零、空值及日期。", "5.7.3.3.4", "项目经理、医院端", 8], ["E08", "平台", "提供分析 API", "产品", "", "待启动", ["E02", "E04"], "支持条件筛选、分组统计和授权访问，约定参数、分页、错误码与版本。", "同条件接口结果与检索一致，越权请求被拒并有日志。", "5.7.3.3.4", "项目经理、医院端", 8], ["D02", "治理", "提取并审核历史文本", "项目经理", "", "待启动", ["D01", "B02", "D05"], "提取四诊、证型、治法、方药和疗效，关联标准码与证据位置，疑难值人工复核。", "逐字段报告准确情况及漏提情况，错误修订后复测。严禁无依据补值。", "5.7.3.2.1", "产品、医院端", 9], ["E03", "平台", "统一管理采集任务", "项目经理", "", "待启动", ["C07", "D02", "E01"], "统一展示接口、文件、文本处理批次、解析结果、失败原因和复核入口。", "可按来源查数量，从一条错码追至原批次并重处理。", "5.7.3.3.1.3", "产品", 10], ["E06", "平台", "定期出具质控报告", "项目经理", "", "待启动", ["E03", "E05"], "按约定周期统计分病种缺陷、处理人、整改期限、复检结果和质量趋势。", "定时任务生成报告，抽取一个问题完成派发、修正、复核。", "5.7.3.3.2", "产品、医院端", 11], ["F01", "建库", "三病种试装与复核", "项目经理", "", "待启动", ["A06", "D04", "E02", "E03", "E04", "E05"], "每病种小批量试装，逐例核对纳排、四诊证据、诊疗过程和字段映射，分析主要损耗。", "医院端确认试装结果。若不足，扩大获批时间窗或前瞻采集后再验证。", "5.7.3.3.1", "产品、医院端", 11], ["F05", "建库", "核验辨证到疗效的关联", "项目经理", "", "待启动", ["F01"], "按病种抽查同一病程的辨证、治法、方药、疗效复评及来源时间。覆盖换方、缺失、错配和不适用情形。", "报告各病种可追溯例数与适用例数、断点原因和复核结果。医院端确认时间关联，不推断因果。", "信息科要求 · 建议补充", "产品、医院端", 12], ["F06", "建库", "评估样本代表性与偏差", "产品", "", "待启动", ["F01"], "比较各病种来源人群、候选病例、最终入选病例的年龄、阶段、就诊类型和缺失分布，分析完整四诊筛选的影响。", "提交分层统计、排除原因、偏差说明及补采或限制使用建议。无法取得的分母明确标注，医院端复核。", "信息科要求 · 建议补充", "项目经理、医院端", 12], ["G03", "验收", "部署演练与运维移交", "项目经理", "", "待启动", ["E06", "E07", "E08"], "形成《系统部署与运维手册》，覆盖环境、安装、配置、调度、告警、备份恢复和回滚。", "院方按手册完成测试环境恢复与失败批次重跑，留存演练记录。", "5.7.4", "产品、医院端", 12], ["F02", "建库", "交付骨痿专病库", "项目经理", "", "待启动", ["F01", "E06", "F05", "F06"], "按骨痿规则批量入库，核对检查部位、功能评估与复查时点，返修错配。", "骨痿有效病例至少500例，交付四诊证据索引、结构化率明细及抽查记录。", "5.7.3.3.1.4", "产品、医院端", 13], ["F03", "建库", "交付中风专病库", "项目经理", "", "待启动", ["F01", "E06", "F05", "F06"], "按中风规则批量入库，核对发病事件、评估时点、康复与随访归属。", "中风有效病例至少500例，交付四诊证据索引、结构化率明细及抽查记录。", "5.7.3.3.1.5", "产品、医院端", 13], ["F04", "建库", "交付胸痹专病库", "项目经理", "", "待启动", ["F01", "E06", "F05", "F06"], "按胸痹规则批量入库，核对发作记录、检查、处方与复诊结局。", "胸痹有效病例至少500例，交付四诊证据索引、结构化率明细及抽查记录。", "5.7.3.3.1.6", "产品、医院端", 13], ["G02", "验收", "交付标准与模型", "产品", "", "待启动", ["F02", "F03", "F04"], "整理三病种《数据标准规范文档》《专科数据模型与数据字典》，附关系图、词库、映射和版本说明。", "院方按文档可从源字段追溯至三库发布字段，版本与实际一致。", "5.7.4", "项目经理", 14], ["G05", "验收", "交付可复用数据集与划分清单", "产品", "", "待启动", ["F02", "F03", "F04", "G02"], "按患者分组划分训练、验证和测试集，跨病种核查患者重叠，排查时点泄漏。只在获准环境和范围内操作。", "提交版本化数据集说明书、许可边界、样本与标签清单、划分规则、重叠检查及加载验证记录。受限项记录院方认可的交付方式。", "信息科要求 · 建议补充", "项目经理、医院端", 15], ["G06", "验收", "核验训练就绪情况与评测范围", "项目经理", "", "待启动", ["G05"], "按启动签认范围组织复现。仅交付数据集时验证格式、标签匹配、读取和评测流程。若约定模型验证，在相同条件和固定测试集上比较基线与使用新数据后的结果。", "提交试跑记录及院方范围依据。约定模型评测时另交版本、指标差异、局限和达标判定，未实测不声明提升。", "信息科要求 · 建议补充", "产品、医院端", 16], ["G01", "验收", "独立复算与业务验收", "产品", "", "待启动", ["F02", "F03", "F04", "E07", "E08", "G06"], "用冻结快照复算三库病例数与结构化率，按病种抽查源记录，测试平台功能、安全与科研场景。", "出具复算脚本、版本清单、分母明细、医院端签认及问题复测记录。", "5.7.1", "项目经理、医院端", 17], ["G04", "验收", "归档并移交项目", "项目经理", "", "待启动", ["G01", "G02", "G03"], "将条款、功能、三库快照、质量报告、接口说明、安全证据和三类文档逐一对应，组织培训。", "核对交付清单、存放位置、责任人、未决事项及双方验收记录。", "5.7.4", "产品、医院端", 18]], [["启动前", "数据可用范围", "哪些年份、院区、科室可用？科研使用和导出谁审批？", "先明确授权环境、留存期限、伦理流程、等保责任及外部测评是否在范围内。", "医院端", "影响试点启动和安全成本", ""], ["启动时", "计数单位", "同一患者多次就诊、复发、跨病种如何计数？", "建议病种内按患者去重，保留多次就诊。若按病程，需签认新事件判据。另列跨病种人数。", "医院端", "决定每库500例的分母来源", ""], ["启动时", "诊断入组", "西医诊断能否单独入组？疑似、既往史、共病怎么办？", "由三科分别给出中医诊断证据、辅助筛选条件和排除案例，禁止默认中西医病名一一等价。", "医院端", "影响候选病例数量", ""], ["启动时", "四诊完整", "四类各需哪些要素？允许跨文书、跨次就诊拼接吗？", "建议同次就诊或已定义的同一评估窗口。闻诊单独核实，缺失、未查及默认正常不能替代证据。", "医院端", "决定历史病例可用率", ""], ["启动时", "全周期", "三阶段是队列覆盖还是逐例必需？随访多久合格？", "签认前两种口径分别测算。列出应随访、实际随访、失访、未到期和不适用。", "医院端", "影响补采量和最早验收时间", ""], ["启动时", "历史数据不足", "单病种不足500例如何处理？", "先复核漏提和系统错连，再评估延长获批回溯期、增加获批科室、前瞻补采。每项估算新增量与周期。", "医院端", "决定是否调整实施周期", ""], ["设计前", "厂商责任", "谁提供接口、改模板、部署调度？是否涉及第三方费用？", "逐系统列接口方式、权限、负责人、联调日期、改造费和验收责任。", "医院端", "影响预算及关键依赖", ""], ["设计前", "影像深度", "PACS 交付报告、索引，还是含原始影像？", "分别估算报告、影像索引、原图的工作量与脱敏存储成本，按签认范围交付。", "医院端", "影响存储、网络和安全测试", ""], ["设计时", "结构化率分母", "按字段种类还是实例？缺失、条件项、重复明细如何处理？", "建议采用已签字典的应采实例。应填缺失留在分母，确实不适用须有规则。固定明细权重，另报核心项。", "医院端", "影响95%能否复算", ""], ["设计时", "结构化率分子", "数值、日期和本地扩展码如何计入？按总库还是各库验？", "术语核查有效映射。数值和日期按对应标准数据元校验。总库与分库并报，分库达标建议写入验收方案。", "医院端", "避免合并结果掩盖单库偏低", ""], ["试点前", "抽检与质控", "文本准确性和漏提如何抽查？报告多久出一次？", "约定分层抽样量、独立复核、争议仲裁、质量阈值、报告周期和整改时限。区分准确性与结构化率。", "医院端", "决定人工复核量", ""], ["联调前", "科研使用", "需要哪些文件格式、接口指标和查询权限？", "让科研方带实际分析场景试读 CSV、XLSX 等候选格式，另核实是否需要 SAV、DTA 等原生文件。", "医院端", "决定适配范围和联调成本", ""], ["启动时", "应用任务与验收范围", "每病种优先做什么任务？本期是否交付模型效果报告？", "逐病种签认输入、标签、指标、基线及交付层级。", "医院端", "影响算力、工期和验收", ""], ["启动时", "训练与复用许可", "哪些数据可用于训练、评测和二次使用？", "按用途记录授权环境、期限、限制和审批依据。", "医院端", "影响数据使用边界", ""], ["试标前", "临床复核与质量门槛", "如何抽检标注、核验诊疗链路和代表性？", "按病种签认分母、抽检方案、阈值及异常处置。", "医院端", "影响试装和交付", ""]], {}]</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), [tasks,dec,initial,seed]=JSON.parse($('data').textContent);
+const states=['待启动','进行中','受阻','待验收','已验收'], leads=['产品','项目经理','医院端'];
+const byId=new Map(tasks.map(t=>[t[0],t])), ids=[...byId.keys(),...dec.map((_,i)=>'J'+i)];
+const key='ai-db.progress.2:'+location.pathname, now=()=>new Date().toISOString();
+const date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>date(new Date()), stamp=t=>new Date(t).toLocaleString('zh-CN',{hour12:false});
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const title=k=>byId.has(k)?k+' '+byId.get(k)[2]:'院方决策 · '+dec[Number(k.slice(1))][1];
+function normalize(src){
+ if(!src||typeof src!=='object'||Array.isArray(src)||Object.keys(src).some(k=>!ids.includes(k)))throw Error('任务编号与本看板不匹配');
+ let obj={};
+ for(const k of ids){
+  let v=src[k]??['','','待启动',''];
+  if(!Array.isArray(v)||![v[0],v[1],v[3]].every(x=>typeof x==='string')||!states.includes(v[2])||(v[1]&&!/^\d{4}-\d\d-\d\d$/.test(v[1])))throw Error('进度记录异常');
+  let p=v[4]??(['已验收','待验收'].includes(v[2])?100:0);
+  if(!Number.isInteger(p)||p<0||p>100)throw Error('百分比异常');
+  obj[k]=[v[0],v[1],v[2],v[3],p,v[5]||'',v[6]||''];
+ }
+ return obj
+}
+function validate(payload){
+ if(payload.board!=='ai-db-v2'||!Array.isArray(payload.log)||!payload.log.every(e=>e&&typeof e.text==='string'&&Number.isFinite(Date.parse(e.at))))throw Error('备份格式不匹配');
+ return {...payload,state:normalize(payload.state)}
+}
+let model=seed?validate(seed):{board:'ai-db-v2',state:normalize(initial),log:[],at:''}, raw=null,locked=false,dirty=false;
+const get=k=>model.state[k],missing=t=>t[6].filter(k=>get(k)[2]!=='已验收');
+const late=v=>!!v[1]&&v[1]<today()&&v[2]!=='已验收';
+const ready=t=>get(t[0])[2]==='待启动'&&!missing(t).length;
+function warn(msg){
+ $('warning').hidden=!msg;$('warning').textContent=msg;
+ $('saveNote').className=msg?'warn':'';
+ $('saveNote').textContent=msg?'未自动保存':(model.at?'已保存到本机 · '+stamp(model.at):'本机自动保存已开启')
+}
+try{
+ raw=localStorage.getItem(key);
+ if(raw){model=validate(JSON.parse(raw))}
+ else{localStorage.setItem(key+'.test','1');localStorage.removeItem(key+'.test')}
+ warn('')
+}catch(e){locked=true;warn('本机存储不可用或原进度无法读取，当前编辑仅在页面中保留。请下载备份。')}
+function persist(){
+ dirty=true;
+ if(locked)return;
+ try{
+  if(localStorage.getItem(key)!==raw){locked=true;warn('其他窗口已修改此看板。已暂停写入，请先备份当前编辑，再重新打开核对。');return}
+  const next=JSON.stringify(model);localStorage.setItem(key,next);raw=next;dirty=false;warn('')
+ }catch(e){warn('浏览器无法保存，请先下载进度备份，避免关闭后丢失。')}
+}
+let saveTimer;
+$('manualSave').onclick=()=>{
+ const tip=$('saveFeedback');
+ clearTimeout(saveTimer);
+ if(!locked){model.at=now();persist()}
+ const failed=locked||dirty;
+ tip.className=failed?'error':'';
+ tip.textContent=failed?'未保存，请先备份进度并查看页面提示。':'✓ 已保存到本机 · '+stamp(model.at);
+ tip.hidden=false;
+ saveTimer=setTimeout(()=>{tip.hidden=true},3200)
+};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+addEventListener('storage',e=>{
+ if(e.key!==key&&e.key!==null)return;
+ if(!e.newValue||dirty||$('list').contains(document.activeElement)){locked=true;warn('检测到其他窗口更新或清空进度。请先备份当前页面，再重新打开核对。');return}
+ try{model=validate(JSON.parse(e.newValue));raw=e.newValue;warn('');draw()}catch{locked=true;warn('其他窗口的进度无法读取，请备份当前页面。')}
+});
+let group=null;
+function update(k,next,field){
+ const prev=get(k),at=now(),task=byId.has(k);
+ if(prev.slice(0,5).every((v,i)=>v===next[i]))return;
+ if(task&&prev[2]!==next[2])next[6]=next[2]==='已验收'?at:'';
+ next[5]=at;
+ let labels=['负责人','截止日期','状态',task?'备注':'院方结论','完成度'];
+ const merged=group&&group.k===k&&group.field===field&&Date.now()-group.time<2500;
+ let origin=merged?group.origin:prev;
+ let text=title(k)+'　'+labels.map((l,i)=>origin[i]===next[i]?'':l+' '+(origin[i]|| (i===4?'0':'空'))+' → '+(next[i]|| (i===4?'0':'空'))).filter(Boolean).join('；');
+ if(merged)model.log.pop();
+ group={k,field,origin,time:Date.now()};
+ model.log.push({at,text,k});model.state[k]=next;model.at=at;persist();stats()
+}
+function stats(){
+ const n=tasks.filter(t=>late(get(t[0]))).length;
+ $('stats').innerHTML=['整体进度',...leads].map((l,i)=>{
+ const a=tasks.filter(t=>!i||t[3]===l),avg=Math.round(100*a.reduce((s,t)=>s+get(t[0])[4],0)/a.length)/100;
+ return '<div class="stat"><div class="row">'+l+'<strong>'+Number(avg.toFixed(1))+'%</strong></div><div class="track"><i style="width:'+avg+'%"></i></div><small>已验收 '+a.filter(t=>get(t[0])[2]==='已验收').length+' / '+a.length+'　逾期 '+a.filter(t=>late(get(t[0]))).length+'</small></div>'
+ }).join('');
+ $('counts').textContent='可启动 '+tasks.filter(ready).length+'　·　受阻 '+tasks.filter(t=>get(t[0])[2]==='受阻').length+'　·　逾期 '+n+'　·　院方决策已记录 '+dec.filter((_,i)=>get('J'+i)[3].trim()).length+' / '+dec.length+'　｜　进度按任务等权平均，验收单独统计'
+}
+function draw(){
+ stats();const f=$('filter').value,l=$('leadFilter'),term=$('q').value.trim().toLowerCase();
+ let html='',last=0,count=0;l.disabled=f==='院方决策';
+ if(l.disabled)dec.forEach(([time,t,question,idea,who,impact],i)=>{
+ const k='J'+i,v=get(k);
+ if(![time,t,question,idea,who,impact,v[3]].join().toLowerCase().includes(term))return;
+ count++;html+='<section data-key="'+k+'"><b>'+time+' · '+t+'</b>　'+who+'<p>'+question+'</p><small>建议（待签认）　'+idea+'　'+impact+'</small><label>院方结论、确认人、日期与依据<textarea data-i="3">'+esc(v[3])+'</textarea></label></section>'
+ });
+ else for(const t of tasks){
+ let [k,phase,name,lead,,,deps,work,proof,clause,team,batch]=t,v=get(k),m=missing(t);
+ if(l.selectedIndex&&l.value!==lead)continue;
+ if(!(f==='全部任务'||f===v[2]||f==='可启动'&&ready(t)||f==='已逾期'&&late(v)||f==='信息科补充项'&&clause.includes('信息科要求')))continue;
+ if(![k,name,lead,team,v[0],v[3],phase,clause,work,proof].join().toLowerCase().includes(term))continue;
+ count++;if(batch!==last)html+='<h3>第 '+(last=batch)+' 批</h3>';
+ html+='<article data-key="'+k+'" class="grid '+(ready(t)?'ready ':'')+(late(v)?'late ':'')+(v[2]==='已验收'?'done':'')+'">'+
+ '<div class="title"><b>'+k+'　'+name+'</b><span class="tag">'+lead+'</span><div class="sub">'+phase+' · '+(m.length?'等待 '+m.join('、'):ready(t)?'可启动':'前置已满足')+' · 协作 '+team+'</div><details><summary>实施与验收 · '+clause+'</summary><p>'+work+'</p><p><b>完成条件</b>　'+proof+'</p>前置任务　'+(deps.join('、')||'无')+'</details></div>'+
+ '<label>负责人<input data-i="0" placeholder="待安排" value="'+esc(v[0])+'"></label><label><span class="due">'+(late(v)?'已逾期':'截止日期')+'</span><input data-i="1" type="date" value="'+esc(v[1])+'"></label>'+
+ '<label>任务状态<select data-i="2">'+states.map(s=>'<option '+(s===v[2]?'selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
+ '<label>完成度 %<input data-i="4" type="number" min="0" max="100" step="1" value="'+v[4]+'"></label>'+
+ '<label class="notes">进展、阻塞原因、下一步或验收证据位置<textarea data-i="3" rows="2">'+esc(v[3])+'</textarea></label></article>'
+ }
+ $('list').innerHTML=html||'<section>没有匹配项，可清除筛选后再试。</section>';$('hit').textContent=count+' 项'
+}
+$('list').addEventListener('focusin',()=>group=null);
+$('list').addEventListener('input',e=>{
+ const x=e.target,el=x.closest('[data-key]');if(!el||!x.hasAttribute('data-i'))return;
+ const k=el.dataset.key,i=Number(x.dataset.i),old=get(k),v=old.slice(),t=byId.get(k);
+ function reject(reason){x.value=old[i];alert(reason)}
+ if(i===4&&x.value==='')return;
+ if(i===4&&(!x.validity.valid||!Number.isInteger(+x.value)))return;
+ v[i]=i===4?+x.value:x.value;
+ if(i===4&&v[4]!==old[4]){
+  if(old[2]==='已验收')return reject('请先把已验收任务改为进行中，再调整完成度。');
+  if(v[2]!=='受阻')v[2]=v[4]===100?'待验收':v[4]===0?'待启动':'进行中'
+ }
+ if(i===2){
+  if(v[2]==='待启动')v[4]=0;
+  if(['待验收','已验收'].includes(v[2]))v[4]=100;
+  if(v[2]==='已验收'&&!v[3].trim())return reject('请先在备注中记录验收证据。');
+  if(old[2]==='已验收'&&v[2]!=='已验收'&&tasks.some(r=>r[6].includes(k)&&!['待启动','受阻'].includes(get(r[0])[2])))return reject('请先将已启动的后续任务调整为受阻或待启动，再撤回验收。')
+ }
+ if((i===2||i===4)&&missing(t).length&&(!['待启动','受阻'].includes(v[2])||v[4]>old[4]))return reject('尚需验收前置任务 '+missing(t).join('、'));
+ if(i===3&&t&&v[2]==='已验收'&&!v[3].trim())return reject('已验收任务需保留证据。请先撤回验收或直接替换内容。');
+ update(k,v,i);
+ if(i===2){draw();return}
+ if(i===4)el.querySelector('select').value=v[2];
+ if(i===1){el.classList.toggle('late',late(v));el.querySelector('.due').textContent=late(v)?'已逾期':'截止日期'}
+});
+$('list').addEventListener('focusout',e=>{
+ const x=e.target;if(x.dataset.i!=='4')return;
+ const el=x.closest('article');if(!el)return;
+ const v=get(el.dataset.key);x.value=v[4];const label=el.querySelector('.sub');
+ label.textContent=label.textContent.replace('可启动','前置已满足');
+ if(ready(byId.get(el.dataset.key)))label.textContent=label.textContent.replace('前置已满足','可启动');
+ el.classList.toggle('ready',ready(byId.get(el.dataset.key)))
+});
+function view(f){$('leadFilter').selectedIndex=0;$('filter').value=f;$('q').value='';draw()}
+$('filter').onchange=draw;$('leadFilter').onchange=draw;$('q').oninput=draw;
+$('clear').onclick=()=>view('全部任务');$('decisions').onclick=()=>view('院方决策');
+$('scope').onclick=()=>{view('院方决策');$('list').querySelector('[data-key="J12"]').scrollIntoView({block:'center'})};
+
+function download(content,name,type='text/plain;charset=utf-8'){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download='三专病库-'+name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function backup(prefix='进度备份'){
+ download(JSON.stringify(model),prefix+'-'+Date.now()+'.json','application/json')
+}
+$('backup').onclick=()=>backup();
+$('snapshot').onclick=()=>{
+ const doc=document.documentElement.cloneNode(true);
+ for(let id of ['list','stats','counts','report','warning','saveNote','hit'])doc.querySelector('#'+id).textContent='';
+ doc.querySelector('#saveFeedback').hidden=true;doc.querySelector('#leadFilter').disabled=false;doc.querySelector('#warning').hidden=true;doc.querySelector('#popup').removeAttribute('open');
+ doc.querySelector('#data').textContent=JSON.stringify([tasks,dec,{},model]).replaceAll('<','\\u003c');
+ download('<!doctype html>'+doc.outerHTML,'工作流-'+Date.now()+'.html','text/html;charset=utf-8')
+};
+$('restore').onclick=()=>$('upload').click();
+$('upload').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+ const str=(await f.text()).trim();let next;
+ if(str.startsWith('<')){
+ const match=str.match(/<script[^>]+\bid=["']?data["']?\s*>([\s\S]*?)<\/script>/i);
+ if(!match)throw Error();
+ const [a,b,s,extra]=JSON.parse(match[1]);
+ if(a.some(r=>byId.get(r[0])?.[2]!==r[2])||b.some((r,i)=>dec[i]?.[1]!==r[1]))throw Error();
+ next=extra?validate(extra):{board:'ai-db-v2',state:normalize(s),log:[]}
+ }else next=validate(JSON.parse(str));
+ const changed=ids.filter(k=>get(k).slice(0,5).join('\n')!==next.state[k].slice(0,5).join('\n')).length;
+ if(!confirm('将用备份替换当前进度及记录，共 '+changed+' 项有差异。导入前会下载当前进度作为备份。确认恢复？'))return;
+ backup('恢复前备份');model=next;group=null;model.at=now();model.log.push({at:model.at,text:'从备份恢复进度，共 '+changed+' 项有差异。'});
+ persist();view('全部任务');
+ }catch{alert('无法识别备份。请选择本看板的 JSON 备份或下载过的 HTML 看板。')}
+};
+function show(name,body){
+ $('caption').textContent=name;$('report').textContent=body;$('popup').showModal();$('report').scrollTop=0;
+ $('downloadText').onclick=()=>download('\uFEFF'+name+'\n\n'+body,name+'-'+today()+'.txt')
+}
+$('close').onclick=()=>$('popup').close();
+$('historyBtn').onclick=()=>show('修改记录',model.log.slice().reverse().map(e=>stamp(e.at)+'　'+e.text).join('\n\n')||'暂无修改记录');
+$('weekly').onclick=()=>{
+ const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(start.getDay()+6)%7);
+ const since=x=>x&&new Date(x)>=start&&new Date(x)<=new Date();
+ const line=t=>{let v=get(t[0]);return '• '+title(t[0])+' ｜ '+t[3]+' · '+(v[0]||'未分派')+' ｜ '+v[2]+' '+v[4]+'%'+(v[1]?' ｜ 截止 '+v[1]:'')+(v[3]?'\n  '+v[3]:'')};
+ const block=(label,filter)=>label+'\n'+(tasks.filter(filter).map(line).join('\n')||'暂无');
+ show('项目周报',[date(start)+' 至 '+today(),$('counts').textContent,
+ block('本周已验收',t=>since(get(t[0])[6])),
+ block('本周更新，尚未验收',t=>since(get(t[0])[5])&&!['已验收','受阻'].includes(get(t[0])[2])&&!late(get(t[0]))),
+ block('当前问题 · 受阻或逾期',t=>get(t[0])[2]==='受阻'||late(get(t[0]))),
+ '本周更新的院方决策\n'+(dec.map((r,i)=>since(get('J'+i)[5])?'• '+r[1]+'　'+(get('J'+i)[3]||'待确认'):'').filter(Boolean).join('\n')||'暂无'),
+ block('下一步 · 待验收',t=>get(t[0])[2]==='待验收'),
+ block('下一步 · 可启动',ready)].join('\n\n'))
+};
+// Offline XLSX export. Use inline text cells so user notes are never interpreted as formulas.
+function zip(files){
+ const bytes=s=>new TextEncoder().encode(s),u16=n=>[n&255,(n>>>8)&255],u32=n=>[...u16(n),...u16(n>>>16)];
+ let local=[],directory=[],off=0,len=0;
+ for(let [name,text] of Object.entries(files)){
+ let n=bytes(name),b=bytes(text),crc=-1;
+ for(let x of b){crc^=x;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ let common=[...u16(20),0,0,0,0,0,0,33,0,...u32(~crc),...u32(b.length),...u32(b.length),...u16(n.length),0,0];
+ let l=Uint8Array.from([80,75,3,4,...common,...n]),d=Uint8Array.from([80,75,1,2,20,0,...common,...Array(10).fill(0),...u32(off),...n]);
+ local.push(l,b);directory.push(d);off+=l.length+b.length;len+=d.length
+ }
+ return new Blob([...local,...directory,Uint8Array.from([80,75,5,6,0,0,0,0,...u16(directory.length),...u16(directory.length),...u32(len),...u32(off),0,0])])
+}
+$('xlsx').onclick=()=>{
+ const tabs=[
+ ['任务进度',[10,10,28,15,16,16,13,12,12,25,48,48,48,23,22,22],[['编号','批次','工作任务','牵头方','负责人','截止日期','状态','完成度 %','逾期','前置任务','进展及证据','实施内容','验收条件','协作方','最后修改','验收时间'],...tasks.map(t=>{
+ let v=get(t[0]);return [t[0],t[11],t[2],t[3],v[0],v[1],v[2],v[4],late(v)?'是':'否',t[6].join('、'),v[3],t[7],t[8],t[10],v[5]?stamp(v[5]):'',v[6]?stamp(v[6]):'']
+ })]],
+ ['院方决策',[16,24,50,54,20,32,52,25],[['时点','事项','问题','建议（待签认）','确认方','影响','结论与依据','最后修改'],...dec.map((r,i)=>{let v=get('J'+i);return [...r.slice(0,6),v[3],v[5]?stamp(v[5]):'']})]],
+ ['修改记录',[24,100],[['修改时间','记录'],...model.log.map(e=>[stamp(e.at),e.text])]]
+ ];
+ const ns='http://schemas.openxmlformats.org/',rel=ns+'officeDocument/2006/relationships',ss=ns+'spreadsheetml/2006/main',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const links=arr=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+arr.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>';
+ let files={'_rels/.rels':links([['officeDocument','xl/workbook.xml']]),'xl/_rels/workbook.xml.rels':links([...tabs.map((_,i)=>['worksheet','worksheets/sheet'+(i+1)+'.xml']),['styles','styles.xml']]),
+ 'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets>'+tabs.map(([s],i)=>'<sheet name="'+s+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="10"/><name val="Microsoft YaHei"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="10"/><name val="Microsoft YaHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF174961"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'};
+ const letter=j=>String.fromCharCode(j+65);
+ tabs.forEach(([name,widths,rows],i)=>{
+ files['xl/worksheets/sheet'+(i+1)+'.xml']='<worksheet xmlns="'+ss+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.map((row,r)=>'<row r="'+(r+1)+'" ht="'+(r?Math.min(405,Math.max(48,...row.map((x,j)=>18*String(x).split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(s.length*2/(widths[j]-2))),0)))):26)+'" customHeight="1">'+row.map((x,j)=>'<c r="'+letter(j)+(r+1)+'" s="'+(r?0:1)+'" '+(typeof x==='number'?'t="n"><v>'+x+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+esc(x).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'')+'</t></is>')+'</c>').join('')+'</row>').join('')+'</sheetData><autoFilter ref="A1:'+letter(widths.length-1)+rows.length+'"/></worksheet>'
+ });
+ files['[Content_Types].xml']='<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+Object.keys(files).filter(k=>k.endsWith('.xml')).map(k=>'<Override PartName="/'+k+'" ContentType="'+mime+(k.includes('worksheets/')?'worksheet':k.includes('styles')?'styles':'sheet.main')+'+xml"/>').join('')+'</Types>';
+ download(zip(files),'进度-'+today()+'.xlsx',mime+'sheet')
+};
+draw();
+
+
+</script></body></html>
